@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Registre des salariés</title>
+<meta name="claude:search" content="Registre des salariés : application RH pour ordinateur et téléphone. Casa et Jadida en sections séparées, groupes par équipe de manager, formation et encadrement modifiables. Ajouter un manager, arrêts et abandons, sortants, statistiques de nationalité par manager. Société de déclaration colorée (GC orange, WOW bleu ciel, DOS marron clair, JC vert, HC rouge), CIN, CNSS, date d’intégration, adresse. Enregistrer, sauvegarde, restauration, import et export Excel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Registre RH">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3ERH%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--card2:#f7f8fc;--tx:#0f172a;--mu:#64748b;--bd:#e3e8f0;--ac:#4f46e5;--ac2:#eef0ff;--acx:#fff;--rd:#dc2626;--gn:#16a34a;--am:#d97706;--side:#111827;--side2:#1f2937;--sidetx:#cbd5e1;--sh:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.06);--r:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1020;--card:#141a2b;--card2:#1a2136;--tx:#e6e9f2;--mu:#94a3b8;--bd:#273049;--ac:#818cf8;--ac2:#232a55;--acx:#0b1020;--rd:#f87171;--gn:#4ade80;--am:#fbbf24;--side:#070b16;--side2:#141a2b;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1020;--card:#141a2b;--card2:#1a2136;--tx:#e6e9f2;--mu:#94a3b8;--bd:#273049;--ac:#818cf8;--ac2:#232a55;--acx:#0b1020;--rd:#f87171;--gn:#4ade80;--am:#fbbf24;--side:#070b16;--side2:#141a2b;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:var(--tx)}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+/* barre latérale */
+.side{background:var(--side);color:var(--sidetx);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px;gap:4px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#4338ca);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px;box-shadow:0 4px 14px rgba(79,70,229,.45);flex:none}
+.brand b{display:block;color:#fff;font-size:15.5px}.brand small{color:#94a3b8;font-size:12px}
+.sl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;padding:14px 10px 6px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button,.sa button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--sidetx);padding:9px 10px;border-radius:10px;font-size:14px}
+.nav button:hover,.sa button:hover{background:var(--side2);color:#fff}
+.nav button.on{background:#4f46e5;color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.35)}
+.nav .ct{margin-left:auto;font-size:12px;background:rgba(255,255,255,.12);padding:1px 8px;border-radius:99px}
+.nav button.on .ct{background:rgba(255,255,255,.22)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sa{display:flex;flex-direction:column;gap:2px}
+.sa button.g{color:#86efac}
+.sfoot{margin-top:auto;padding:14px 10px 0;font-size:12px;color:#64748b}
+/* zone principale */
+.main{min-width:0;padding:22px 28px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.top .sub{color:var(--mu);font-size:13px}
+.tl{flex:1;min-width:0}
+.mlogo{display:none}
+#saved{font-size:12.5px;color:var(--gn);white-space:nowrap}
+.iconb{border:1px solid var(--bd);background:var(--card);border-radius:10px;width:38px;height:38px;display:inline-grid;place-items:center;padding:0;flex:none}
+.tools{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;color:var(--mu);font-size:13.5px;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(15,23,42,.12);font-weight:600}
+.seg button span{opacity:.75;font-weight:400}
+input,select{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:7px 10px;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px;border-color:transparent}
+.srch{position:relative;flex:1;min-width:180px;max-width:320px}
+.srch input{padding-left:34px}
+.srch .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mu)}
+#fe{width:auto;max-width:230px}
+.sp{flex:1}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13.5px}
+.btn:hover{border-color:var(--ac)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:600}
+.btn.d{color:var(--rd);border-color:color-mix(in srgb,var(--rd) 40%,var(--bd))}
+.btn.g{color:var(--gn);border-color:color-mix(in srgb,var(--gn) 40%,var(--bd))}
+.btn.s{padding:4px 9px;font-size:12.5px;border-radius:8px}
+/* indicateurs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.kpi .kb{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none}
+.kpi .kl{color:var(--mu);font-size:12.5px}.kpi .kv{font-size:22px;font-weight:700;line-height:1.1}
+.k1 .kb{background:#eef2ff;color:#4f46e5}.k2 .kb{background:#dcfce7;color:#15803d}.k3 .kb{background:#fef3c7;color:#b45309}.k4 .kb{background:#e0f2fe;color:#0369a1}
+/* tableau */
+.wrap{overflow:auto;max-height:calc(100vh - 270px);min-height:320px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);padding:11px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;background:var(--card2);position:sticky;top:0;z-index:2;font-weight:600}
+td{padding:4px 5px;border-bottom:1px solid var(--bd);background:var(--card)}
+tbody tr:not(.g) :is(td){transition:background .1s}
+tbody tr.r:hover td{background:var(--card2)}
+td input,td select{border-color:transparent;background:transparent;padding:6px 7px}
+td input:hover,td select:hover{border-color:var(--bd);background:var(--card)}
+td.n{color:var(--mu);text-align:right;font-size:12px;padding-right:8px}
+.f0,.f1,.f2{position:sticky;z-index:1}
+th.f0,th.f1,th.f2{z-index:3}
+.f0{left:0}.f1{left:44px}.f2{left:150px;border-right:1px solid var(--bd);box-shadow:6px 0 8px -8px rgba(15,23,42,.25)}
+td.f1 input{border-radius:99px;text-align:center;font-size:12.5px;padding:4px 6px}
+td.f2 input{font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.casa{color:#4338ca;background:#e0e7ff}.pill.jad{color:#047857;background:#d1fae5}
+:root[data-theme="dark"] .pill.casa{color:#c7d2fe;background:#312e81}:root[data-theme="dark"] .pill.jad{color:#a7f3d0;background:#064e3b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.casa{color:#c7d2fe;background:#312e81}:root:not([data-theme="light"]) .pill.jad{color:#a7f3d0;background:#064e3b}}
+td.gh{background:linear-gradient(90deg,var(--ac2),var(--card) 70%);font-weight:700;font-size:14px;padding:10px 12px;border-bottom:1px solid var(--bd);border-top:1px solid var(--bd)}
+td.gh span{position:sticky;left:12px;display:inline-flex;align-items:center;gap:8px}
+td.gh span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+td.gh2{background:var(--card2);font-weight:600;font-size:13px;color:var(--ac);padding:6px 10px 6px 22px;border-bottom:1px solid var(--bd)}
+td.gh2 span{position:sticky;left:22px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+td.gh2 select{width:auto;padding:3px 6px;font-size:12.5px}
+td.gh2 input{width:220px;font-weight:700;padding:3px 8px;color:var(--ac)}
+td.gh2 .btn{font-weight:500;margin-left:6px}
+.empty{padding:34px;text-align:center;color:var(--mu)}
+.cnt{color:var(--mu);font-size:13px}
+.soc-GC{background:#fdba74!important;color:#1b1f24!important;font-weight:700}
+.soc-WOW{background:#7dd3fc!important;color:#1b1f24!important;font-weight:700}
+.soc-DOS{background:#d6b48a!important;color:#1b1f24!important;font-weight:700}
+.soc-JC{background:#86efac!important;color:#1b1f24!important;font-weight:700}
+.soc-HC{background:#ef4444!important;color:#fff!important;font-weight:700}
+tr.hl input,.ec.hl{outline:2px solid var(--am);outline-offset:-2px}
+/* cartes (téléphone) */
+.cards{display:flex;flex-direction:column;gap:8px}
+.cg{margin:10px 2px 2px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.cg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.ct2{display:flex;align-items:center;gap:8px;margin:8px 2px 0;color:var(--ac);font-weight:700;font-size:13.5px}
+.ct2 .nb{background:var(--ac2);color:var(--ac);border-radius:99px;padding:0 8px;font-size:12px}
+.ct2 details{margin-left:auto;font-weight:400}
+.ct2 summary{list-style:none;cursor:pointer;color:var(--mu);font-size:12.5px;padding:2px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
+.ct2 summary::-webkit-details-marker{display:none}
+.ct2 details[open]{position:relative}
+.gedit{position:absolute;right:0;top:30px;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh);padding:10px;width:min(300px,80vw);display:grid;gap:8px}
+.ec{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ec-top{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.chip{min-width:46px;text-align:center;border-radius:99px;padding:3px 8px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--bd);flex:none}
+.ec-id{flex:1;min-width:0}
+.ec-nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-sub{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec details summary{list-style:none;cursor:pointer;padding:8px 12px;border-top:1px solid var(--bd);color:var(--ac);font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.ec details summary::-webkit-details-marker{display:none}
+.ec details summary::after{content:"›";margin-left:auto;transition:transform .15s;font-size:18px;line-height:1}
+.ec details[open] summary::after{transform:rotate(90deg)}
+.ec-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px 10px}
+.ec-g label{font-size:11.5px;color:var(--mu);display:block;margin-bottom:2px}
+.ec-g .w{grid-column:1/-1}
+.ec-a{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+/* statistiques */
+#stats h2{font-size:17px;margin:22px 0 2px}
+#stats h2:first-of-type{margin-top:6px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:12px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.card .l{color:var(--mu);font-size:13px}
+.card .v{font-size:32px;font-weight:800;line-height:1.1;margin:4px 0}
+.card .pc{font-size:14px;color:var(--mu)}
+.track{height:8px;border-radius:99px;background:var(--card2);border:1px solid var(--bd);margin-top:10px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#4f46e5)}
+.card.nr .track i{background:var(--am)}
+.tot{font-size:13.5px;color:var(--mu)}
+.st{table-layout:auto;width:100%}
+.st td,.st th{text-align:right;padding:9px 12px}.st td:first-child,.st th:first-child{text-align:left}
+.st th{position:static}
+.st tr.tt td{font-weight:700;background:var(--card2)}
+#stats .wrap{max-height:none;min-height:0}
+#sinfo{background:var(--ac2);color:var(--tx);border-radius:12px;padding:10px 14px}
+/* fenêtres */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.show{display:flex}
+.dlg{background:var(--card);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px}
+.dlg h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+.dlg h3 .x{margin-left:auto}
+.fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.fgrid label,.mrow label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px;flex-wrap:wrap}
+.mrow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:10px}
+.mlist{max-height:46vh;overflow:auto;border:1px solid var(--bd);border-radius:12px}
+.mr{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--bd);cursor:pointer}
+.mr:last-child{border-bottom:0}
+.mr:hover{background:var(--card2)}
+.mr input{width:auto;accent-color:var(--ac)}
+.mr .mm{color:var(--mu);font-size:12px;margin-left:auto;white-space:nowrap}
+.mr.dis{opacity:.55}
+.mfoot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.ires{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.ires div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.ires b{display:block;font-size:22px}
+.ires span{color:var(--mu);font-size:12.5px}
+.ilist{font-size:13px;color:var(--mu);max-height:160px;overflow:auto;margin:6px 0 0;padding-left:18px}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+#msg:empty{display:none}
+#foot{margin-top:14px}
+.bnav,.fab,.sheet-only{display:none}
+/* visibilité selon l'onglet */
+body[data-tab="3"] #listzone,body[data-tab="3"] .lt,body[data-tab="3"] #foot,body[data-tab="3"] #kpis,body[data-tab="3"] .fab{display:none!important}
+body:not([data-tab="3"]) #stats{display:none}
+body.mob #tw{display:none}
+body:not(.mob) #cards{display:none}
+/* téléphone */
+@media (max-width:820px){
+ .app{display:block}
+ .side{display:none}
+ .main{padding:0 12px calc(92px + env(safe-area-inset-bottom,0px))}
+ .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);margin:0 -12px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--bd)}
+ .mlogo{display:grid;width:34px;height:34px;font-size:13px;border-radius:10px}
+ .top h1{font-size:18px}
+ .top .sub{display:none}
+ #saved{font-size:11.5px}
+ .tools{padding:8px;gap:8px}
+ .srch{max-width:none;flex:1 1 100%;order:-1}
+ .seg{flex:1}.seg button{flex:1;padding:6px 6px;font-size:13px}
+ #fe{max-width:none;flex:1 1 100%}
+ .lt .btn{display:none}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kpi{padding:10px}.kpi .kb{width:34px;height:34px}.kpi .kv{font-size:19px}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(15,23,42,.06)}
+ .bnav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mu);font-size:11px;padding:4px 0;position:relative}
+ .bnav button .ic{width:22px;height:22px}
+ .bnav button.on{color:var(--ac);font-weight:700}
+ .bnav .bd{position:absolute;top:0;left:calc(50% + 6px);background:var(--ac);color:var(--acx);font-size:10px;border-radius:99px;padding:0 5px;font-weight:700}
+ .fab{display:grid;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:31;width:56px;height:56px;border-radius:18px;border:0;background:var(--ac);color:var(--acx);place-items:center;box-shadow:0 8px 24px rgba(79,70,229,.45)}
+ .fab .ic{width:26px;height:26px;stroke-width:2.4}
+ #msg{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+ .ov{align-items:flex-end;padding:0}
+ .dlg{border-radius:20px 20px 0 0;width:100%;max-height:92vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+ .sheet-only{display:block}
+ #moreb.sheet-only{display:inline-grid}
+ .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .acts .btn{justify-content:flex-start;padding:12px}
+}
+@media (min-width:821px){#more{display:none!important}}
+@media (min-width:821px) and (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding:18px 18px 40px}}
+</style></head><body data-tab="0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 15V9M14 15V9"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-9"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
+ <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/><path d="M19 8v6M22 11h-6"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+</svg>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">RH</div><div><b>Registre RH</b><small>Salariés Casa et Jadida</small></div></div>
+ <div class="sl">Registre</div>
+ <nav class="nav">
+  <button id="t0" class="on"><svg class="ic"><use href="#i-users"/></svg>Actifs<span class="ct" id="c0"></span></button>
+  <button id="t1"><svg class="ic"><use href="#i-pause"/></svg>Arrêts et abandons<span class="ct" id="c3"></span></button>
+  <button id="t2"><svg class="ic"><use href="#i-out"/></svg>Sortants<span class="ct" id="c1"></span></button>
+  <button id="t3"><svg class="ic"><use href="#i-chart"/></svg>Statistiques</button>
+ </nav>
+ <div class="sl">Données</div>
+ <div class="sa">
+  <button class="g" id="sv"><svg class="ic"><use href="#i-save"/></svg>Enregistrer</button>
+  <button id="bk" title="Télécharge un fichier avec toutes vos données"><svg class="ic"><use href="#i-down"/></svg>Sauvegarde</button>
+  <button id="rs" title="Recharge les données d’un fichier de sauvegarde"><svg class="ic"><use href="#i-up"/></svg>Restaurer</button>
+  <button id="imp" title="Ajoute ou met à jour les salariés à partir d’un fichier Excel"><svg class="ic"><use href="#i-sheet"/></svg>Importer un Excel</button>
+  <button id="exp"><svg class="ic"><use href="#i-down"/></svg>Exporter en Excel</button>
+  <button id="thm"><svg class="ic"><use href="#i-moon"/></svg>Mode clair / sombre</button>
+ </div>
+ <div class="sfoot">Les données restent enregistrées sur cet appareil.</div>
+</aside>
+<div class="main">
+ <header class="top">
+  <div class="logo mlogo">RH</div>
+  <div class="tl"><h1 id="ptitle">Salariés actifs</h1><div class="sub" id="psub"></div></div>
+  <span id="saved"></span>
+  <button class="iconb sheet-only" id="moreb" aria-label="Plus d’actions"><svg class="ic"><use href="#i-more"/></svg></button>
+ </header>
+ <div class="tools">
+  <div class="seg" id="sites"><button id="f0b" class="on">Tous <span id="n0"></span></button><button id="f1b">Casa <span id="n1"></span></button><button id="f2b">Jadida <span id="n2"></span></button></div>
+  <select id="fe" class="lt" aria-label="Équipe"></select>
+  <label class="srch lt"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Rechercher un nom, CIN, CNSS, équipe…"></label>
+  <span class="sp lt"></span>
+  <span class="lt"><button class="btn" id="addm"><svg class="ic"><use href="#i-team"/></svg>Ajouter un manager</button></span>
+  <span class="lt"><button class="btn p" id="addb"><svg class="ic"><use href="#i-plus"/></svg>Ajouter un salarié</button></span>
+ </div>
+ <section class="kpis" id="kpis"></section>
+ <div id="listzone">
+  <div class="wrap" id="tw"><table id="tbl"><colgroup id="cg"></colgroup><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div class="cards" id="cards"></div>
+ </div>
+ <div id="stats">
+  <p class="cnt" id="sinfo"></p>
+  <h2>Salariés chez les managers</h2>
+  <p class="cnt">Nationalités des agents des équipes de managers uniquement.</p>
+  <div class="grid" id="sgrid"></div>
+  <p class="tot" id="stot"></p>
+  <div class="wrap"><table id="mt" class="st"><thead id="mth"></thead><tbody id="mtb"></tbody></table></div>
+  <h2>Encadrement et support (cadres)</h2>
+  <p class="cnt">Statistiques à part, non comptées dans celles des managers.</p>
+  <div class="grid" id="cgrid"></div>
+  <p class="tot" id="ctot"></p>
+  <h2>Autres salariés</h2>
+  <p class="cnt">Formation et salariés sans équipe : non comptés dans les statistiques ci-dessus. Les arrêts et abandons ont leur propre page.</p>
+  <div class="wrap"><table id="ot" class="st"><thead id="oth"></thead><tbody id="otb"></tbody></table></div>
+ </div>
+ <p class="cnt" id="foot">Les modifications sont enregistrées automatiquement sur cet appareil. Supprimer un salarié le déplace dans « Sortants ». Le bouton de transfert change le site (Casa ou Jadida) sans modifier la société de déclaration.</p>
+</div>
+</div>
+
+<nav class="bnav" id="bnav">
+ <button data-tab="0" class="on"><svg class="ic"><use href="#i-users"/></svg>Actifs<span class="bd" id="b0"></span></button>
+ <button data-tab="1"><svg class="ic"><use href="#i-pause"/></svg>Arrêts<span class="bd" id="b3"></span></button>
+ <button data-tab="2"><svg class="ic"><use href="#i-out"/></svg>Sortants<span class="bd" id="b1"></span></button>
+ <button data-tab="3"><svg class="ic"><use href="#i-chart"/></svg>Stats</button>
+ <button data-more="1"><svg class="ic"><use href="#i-more"/></svg>Plus</button>
+</nav>
+<button class="fab" id="fab" aria-label="Ajouter un salarié"><svg class="ic"><use href="#i-plus"/></svg></button>
+
+<div class="ov" id="form"><div class="dlg">
+ <h3>Nouveau salarié <button class="btn s x" data-close="form" type="button">Fermer</button></h3>
+ <div class="fgrid">
+  <div><label>Société de déclaration</label><input id="f_ste" list="socs"></div>
+  <div><label>Nom et prénom</label><input id="f_nom"></div>
+  <div><label>N° CIN / Passeport</label><input id="f_cin"></div>
+  <div><label>N° CNSS</label><input id="f_cnss"></div>
+  <div><label>Nationalité</label><select id="f_nat"><option value=""></option><option>Marocain</option><option>Sénégalais</option><option>Étranger</option></select></div>
+  <div><label>Date d’intégration</label><input id="f_int" type="date"></div>
+  <div><label>Adresse</label><input id="f_adr"></div>
+  <div><label>Déclaré ?</label><select id="f_decl"><option value=""></option><option>oui</option><option>non</option><option>à déclarer</option></select></div>
+  <div><label>Équipe / Manager</label><input id="f_eq" list="teams"></div>
+  <div><label>Site</label><select id="f_site"><option>Casa</option><option>Jadida</option></select></div>
+ </div>
+ <div class="dfoot"><button class="btn" data-close="form" type="button">Annuler</button><button class="btn p" id="save" type="button">Enregistrer le salarié</button></div>
+</div></div>
+
+<div class="ov" id="mgr"><div class="dlg">
+ <h3>Ajouter un manager ou des salariés à une équipe <button class="btn s x" id="m_x" type="button">Fermer</button></h3>
+ <div class="mrow">
+  <div><label>Nom du manager (nouveau ou existant)</label><input id="m_name" list="teams" placeholder="ex. KAMAL"></div>
+  <div><label>Site des salariés affichés</label><select id="m_site"><option value="">Tous</option><option>Casa</option><option>Jadida</option></select></div>
+  <div><label>Rechercher un salarié</label><input id="m_q" type="search" placeholder="Nom, CIN, société, équipe…"></div>
+ </div>
+ <div class="mlist" id="m_list"></div>
+ <div class="mfoot"><span class="cnt" id="m_cnt"></span><button class="btn s" id="m_all" type="button">Tout cocher / décocher</button><span class="sp"></span><button class="btn" id="m_cancel" type="button">Annuler</button><button class="btn p" id="m_ok" type="button">Ajouter à l’équipe</button></div>
+</div></div>
+
+<div class="ov" id="impdlg"><div class="dlg">
+ <h3>Importer un fichier Excel <button class="btn s x" data-close="impdlg" type="button">Fermer</button></h3>
+ <div id="impbody"></div>
+ <div class="dfoot"><button class="btn" data-close="impdlg" type="button">Annuler</button><button class="btn p" id="impok" type="button">Importer</button></div>
+</div></div>
+
+<div class="ov" id="more"><div class="dlg">
+ <h3>Actions <button class="btn s x" data-close="more" type="button">Fermer</button></h3>
+ <div class="acts">
+  <button class="btn g" data-act="sv"><svg class="ic"><use href="#i-save"/></svg>Enregistrer</button>
+  <button class="btn" data-act="addm"><svg class="ic"><use href="#i-team"/></svg>Ajouter un manager</button>
+  <button class="btn" data-act="imp"><svg class="ic"><use href="#i-sheet"/></svg>Importer un Excel</button>
+  <button class="btn" data-act="exp"><svg class="ic"><use href="#i-down"/></svg>Exporter en Excel</button>
+  <button class="btn" data-act="bk"><svg class="ic"><use href="#i-down"/></svg>Sauvegarde</button>
+  <button class="btn" data-act="rs"><svg class="ic"><use href="#i-up"/></svg>Restaurer</button>
+  <button class="btn" data-act="thm"><svg class="ic"><use href="#i-moon"/></svg>Mode clair / sombre</button>
+ </div>
+ <p class="cnt" style="margin-top:12px">Pour l’avoir comme une application : dans le navigateur du téléphone, menu puis « Ajouter à l’écran d’accueil ».</p>
+</div></div>
+
+<div id="msg" role="status"></div>
+<input type="file" id="rsf" accept=".json,application/json" hidden>
+<input type="file" id="impf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<datalist id="teams"></datalist>
+<datalist id="socs"><option>JC<option>GC<option>HC<option>WOW<option>DOS</datalist>
+<script>
+(function(){try{const t=localStorage.getItem("registre_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}})();
+const SEED_A=[["s0","DOHA BABA","BK276380","142504704","Marocain","HAY LAKRIMATE RUE 30 NR 31 AIN CHOK, CASABLANCA","JC","oui","Casa","2023-11-09","MOUSTAKIM"],["s1","WADII BENAISSA","BE917575","134486754","Marocain","","GC","oui","Casa","2025-06-03","MOUSTAKIM"],["s2","OUATTARA BASSERI NGOLO","PROB PASSEPORT","","Étranger","","HC","non","Casa","2025-07-15","MOUSTAKIM"],["s3","NDIAYE DJIBRIL","PASSEPORT","","Sénégalais","","HC","non","Casa","2026-01-16","MOUSTAKIM"],["s4","SFARI SOUHAIB","BB235822","150982352","Marocain","HAY WALAA IMM 10 NO 15 TR 3 SECT 2 SIDI MOUMEN, CASABLANCA","GC","oui","Casa","2026-03-16","MOUSTAKIM"],["s5","IBRO ABDOU NASSER","12PC92411","","Étranger","","HC","non","Casa","2026-06-09","MOUSTAKIM"],["s6","DIOP SAMBA","A03512442","198840156","Sénégalais","","WOW","oui","Casa","2025-09-09","MOUSTAKIM"],["s7","ABRAHAM TAPE","22AI18292","","Étranger","","HC","non","Casa","2026-08-25","MOUSTAKIM"],["s8","NDEYE AIDA","A04179822","194270242","Sénégalais","2 AVENUE CADI TAZI ESCALIER 4 ETG RD APPT 2 RCE NASSIM GH3, MOHAMEDIA","WOW","oui","Casa","2026-03-16","MOUSTAKIM"],["s9","KOFFI BIAFRI GRACE ROSE ZOE","23AR01756","","Étranger","","HC","non","Casa","2026-08-27","MOUSTAKIM"],["s10","TCHIMOU NCHO ARSENE","18AV20564","159380759","Étranger","","WOW","oui","Casa","2024-05-13","SAMAH"],["s11","MBAGNICK NDIAYE PAPE","A04331208","","Sénégalais","","HC","non","Casa","2026-03-26","SAMAH"],["s12","DIOP DJIBRIL","A02977284","151789466","Sénégalais","5 OPERATION RIAD OUALFA ETG 2 APP 88 GH 34 IMM 5, CASABLANCA","WOW","non","Casa","2025-10-28","SAMAH"],["s13","SEFRIOUI HAMZA","BK635985","198211901","Marocain","","WOW","oui","Casa","2025-06-10","SAMAH"],["s14","OUEDRAOGO SHADE","A3439708","","Étranger","","HC","non","Casa","2026-06-18","SAMAH"],["s15","CHIKHI ZINEB","WA361380","","Marocain","","GC","oui","Casa","2026-09-01","SAMAH"],["s16","MACTAR DIOUF","BK17828J","100614353","Sénégalais","AL FERDAOUS GH 28 IMM 268 ETG 4 APPT 24 H H, CASABLANCA","GC","oui","Casa","2026-07-02","SAMAH"],["s17","DANIEL LUDOVIC","","","Étranger","","HC","non","Casa","2026-10-26","SAMAH"],["s18","NIANG ABABACAR","A03652047","","Sénégalais","","HC","non","Casa","2026-11-16","SAMAH"],["s20","SOFIA ELAMRANI JAMAL","BE845910","165726592","Marocain","","GC","oui","Casa","2025-03-24","RYM"],["s21","ALASSANE DIALLO","A02735219","142016951","Sénégalais","","WOW","oui","Casa","2023-11-16","RYM"],["s22","NGOM GNILANE","PASSEPORT","","Sénégalais","","HC","non","Casa","2025-06-11","RYM"],["s23","TONY OKOMO","22PP01022","180460352","Étranger","","WOW","oui","Casa","2025-10-14","RYM"],["s24","ADELE DIOP","A04021727","191893415","Sénégalais","","WOW","oui","Casa","2025-06-30","RYM"],["s25","AABLA SOUBKI","BE914393","157639922","Marocain","","GC","oui","Casa","2026-08-18","RYM"],["s26","SIDAHMED ELEMINE","B00823714","111316253","Étranger","OULFA FIRDAOUS OP 225 GH 10 APPT 7, CASABLANCA","WOW","oui","Casa","2026-10-26","RYM"],["s28","EL ARABI ILYAS","VA158123","111666761","Marocain","","GC","oui","Casa","2026-10-29","RYM"],["s29","IBARA ETEMI SYDNEY DESIR","OA0616956","","Étranger","","HC","non","Casa","2026-10-29","RYM"],["s31","BAGHOUJ AYA","BW75521","117620862","Marocain","RES SOUFIANE IMM A 25 APRT 3 ETG 3 SIDI MAAROUF, CASABLANCA","GC","oui","Casa","2026-02-17","SAFAE"],["s32","HSSINA KHOULOUD","M425146","121690803","Marocain","16 RUE A CITE DES CADRES, EL JADIDA","GC","oui","Casa","2026-02-17","SAFAE"],["s33","ANTA KAIRE","PASSEPORT","","Sénégalais","","HC","non","Casa","2026-01-16","SAFAE"],["s34","ANDREA BINDANG","PASSEPORT","","Étranger","","HC","non","Casa","2025-10-13","SAFAE"],["s35","NDAO SOKHNA","A03576318","","Sénégalais","","HC","non","Casa","2026-11-06","SAFAE"],["s36","NDOUR MOUHAMADOU ELBACHIR","A03937085","","Sénégalais","","HC","non","Casa","2026-11-06","SAFAE"],["s37","HASSNAA CHAOUI","BJ429789","197032924","Marocain","","GC","oui","Casa","2025-01-09","SAFAE"],["s38","MOUBELET NHEO","OA0519177","","Étranger","","HC","non","Casa","2026-10-29","SAFAE"],["s39","VAINQUEUR GLORIEUX","","","Étranger","","HC","non","Casa","2026-11-24","SAFAE"],["s40","BALOGUN KONAN IDRISS ARTHUR","","","Étranger","","HC","non","Casa","","SAFAE"],["s41","FATOU SALL FALL","PASSEPORT","","Sénégalais","","HC","non","Casa","2025-05-27","BASSAOUI"],["s42","FAICAL EL MAHFOUDI","BL136444","158723415","Marocain","","GC","oui","Casa","2023-10-31","BASSAOUI"],["s43","AMON KONAN MERAJA BASIL","24AV91549","","Étranger","","HC","non","Casa","2026-04-22","BASSAOUI"],["s44","SMAIL BLEHI YANICK","23AL04525","","Étranger","","HC","non","Casa","2026-06-10","BASSAOUI"],["s45","EL MERNISSI REDA","BE829547","186687898","Marocain","55 RUE ABOU ALAA ZAHR ETG 04 ATP 12 QU DES HOPITAUX, CASABLANCA","GC","oui","Casa","2026-04-03","BASSAOUI"],["s46","BIRANE ABDOURAHIM WANE","A03868022","126041966","Sénégalais","2 LOT MOUSTAKBAL GH 11, CASABLANCA","WOW","oui","Casa","2026-08-27","BASSAOUI"],["s47","ZOUMANDE JEFFERSON","O00198975","","Étranger","","HC","non","Casa","2026-03-16","BASSAOUI"],["s48","DIOUF GEORGE","A04956821","129461262","Sénégalais","14 op diyar ak jaral etg 2 appt 13 gh1, CASABLANCA","WOW","non","Casa","2025-05-09","BASSAOUI"],["s49","ENANGA FERNAND JOEL","22PP47654","","Étranger","","HC","non","Casa","2026-03-04","BASSAOUI"],["s51","ASSOUMOU MARISCA WILDA","23PP14371","","Étranger","","HC","non","Casa","2026-10-20","Formation"],["s52","IBA CISSE","A04678097","","Sénégalais","","HC","non","Casa","2026-10-20","Formation"],["s53","BOUCKA MABOUNDA ABEL DAVILA","OA0500664","","Étranger","","HC","non","Casa","2026-10-20","Formation"],["s54","IBARA NYANGA AGNES EUNICE","BJ09947A","174267253","Étranger","","HC","non","Casa","2026-10-20","Formation"],["s55","MOUKAGA NZ FRANKY","24PP40946","177473051","Étranger","","WOW","oui","Casa","2024-10-03","Formation"],["s56","Ndiaye Mame Diarra Madeleine","A03149295","","Sénégalais","","","","Casa","","Formation"],["s57","abouya Youssef","D640887","","Marocain","","","","Casa","","Formation"],["s58","OKON N’GUESSAN LUC","22AI91619","","Étranger","","","","Casa","","Formation"],["s59","Bendaher Abdelali","BK730500","","Marocain","","","","Casa","","Formation"],["s60","SEYE MOUHAMED","A04825069","","Sénégalais","","","","Casa","","Formation"],["s61","FAYE THIORO","A03530040","","Sénégalais","","","","Casa","","Formation"],["s62","RYM SOUBKI","BE914392","192072113","Marocain","","GC","oui","Casa","2023-10-09","Encadrement et support"],["s63","MOUSTAKIM MOHAMED","BB114837","140913608","Marocain","","GC","oui","Casa","2024-10-03","Encadrement et support"],["s64","SAMAH EL OUFIR","BK703111","154905429","Marocain","","GC","oui","Casa","2024-06-28","Encadrement et support"],["s65","SAFAE HAMIDA","BH615511","183773815","Marocain","","GC","oui","Casa","2024-01-02","Encadrement et support"],["s66","YOUNES BASSAOUI","BK318047","190588470","Marocain","ELAZHARI 1 RUE 64 NOR21 OULFA, CASABLANCA","GC","oui","Casa","2026-05-24","Encadrement et support"],["s67","MOHAMED SECK AGENT","PROB PASSEPORT","","Sénégalais","","HC","non","Casa","2025-11-11","Encadrement et support"],["s68","DINI GILLES BERENGER","PASSEPORT","","Étranger","","HC","non","Casa","2025-01-07","Encadrement et support"],["s69","ABDERHIM ANAS","FL71639","196262797","Marocain","","WOW","oui","Casa","2024-08-19","Encadrement et support"],["s70","HAMZA OUTARABT","BK274674","169548454","Marocain","","GC","oui","Casa","2024-09-04","Encadrement et support"],["s71","ABDELKARIME SOUBAII","BB221610","192731058","Marocain","","WOW","oui","Casa","2025-07-03","Encadrement et support"],["s72","MOHAMED AMINE ELGAOUZI","HH2798","111921167","Marocain","23 RUE 156 QU EL-MASSIRA, SAFI","GC","oui","Casa","2025-10-01","Encadrement et support"],["s73","CHARID MOHAMED","BK343903","145476795","Marocain","RUE EL OUKHOUANE 49N1 HAY RAHA, CASABLANCA","GC","oui","Casa","2026-02-01","Encadrement et support"],["s74","HIND AMEGROUD","BE830526","145389903","Marocain","18 BD BIR ANZARANE ETG 1 APT 11 MAARIF, CASABLANCA","GC","oui","Casa","2026-02-16","Encadrement et support"],["s75","IMAD LAMZAL","BE880584","151714522","Marocain","67 RUE ABOU HASSAN SEGHIR MAARIF EXTENSION, CASABLANCA","GC","oui","Casa","2026-02-01","Encadrement et support"],["s76","KHAOULA KANDIL","BB187744","124037713","Marocain","","GC","oui","Casa","2023-11-27","Encadrement et support"],["s77","MOHAMED EL MEHDI AICH","BL81995","131482602","Marocain","04 RUE L OLYMPE RES NAHDA ETG 3 APT 7 QUARTIER DES HOPITAUX, CASABLANCA","GC","oui","Casa","2026-03-23","Encadrement et support"],["s78","LAMIAA SAMMAHI","BL157999","100617157","Marocain","RES KHAWARIZMI 2 RUE ZAYZAFOUNE ETG 1 APPT 8 LA GIRONDE, CASABLANCA","WOW","oui","Casa","2023-10-09","Encadrement et support"],["s79","DIOURI IMANE","TA158260","198525451","Marocain","","WOW","oui","Casa","2025-06-10","Encadrement et support"],["s80","MONIQUE BANDIAKY","A03113599","146566556","Sénégalais","1 rue ouled ziane, résidence el faraj batiment B etg 3 n9, CASABLANCA","WOW","oui","Casa","2025-06-03","Encadrement et support"],["s81","DOUAA ABID","BK731663","104637052","Marocain","","GC","oui","Casa","2024-10-03","Encadrement et support"],["s82","ASMAA BADDOU","BL92511","139732294","Marocain","HAY OMAR BNOU EL KHATTAB RUE 19 NR 6, CASABLANCA","WOW","oui","Casa","2025-12-25","Encadrement et support"],["s83","CHAIMAA IMRANY","BE875984","173076690","Marocain","","JC","oui","Casa","2023-11-08","Encadrement et support"],["s84","ZINEB CHIDOUANE","BK659520","102663120","Marocain","","GC","oui","Casa","2024-12-30","Encadrement et support"],["s85","OUMAIMA HASSANI","BE899243","123546406","Marocain","","GC","oui","Casa","2025-11-21","Encadrement et support"],["s86","MAMR MANE SARR","A04636477","183010528","Sénégalais","RIAD EL OULFA GH 23 ENT 15 APPT 147 RDC DAR BOUAZZA, CASABLANCA","WOW","oui","Casa","2026-02-18","Encadrement et support"],["s87","Flora Joelle","BJ10623V","","Étranger","","HC","non","Casa","2026-08-31","Encadrement et support"],["s88","marie dominique","21AH93111","","Étranger","","HC","non","Casa","2026-09-10","Encadrement et support"],["s111","OUSSAMA HRIZ","M631436","149275956","Marocain","RES ONCF NR AC9 K B D, EL JADIDA","JC","oui","Jadida","2024-12-13","ANAS"],["s112","SAFAE ECHAKIR","M686259","198538650","Marocain","2 RES PRISON LOCAL SIDI MOUSSA, EL JADIDA","JC","oui","Jadida","2024-11-19","ANAS"],["s113","DOHA JIRANI","D909670","159774223","Marocain","RES DYAR EL MARJANE GH2 IMM 7 APPT 22, EL JADIDA","DOS","oui","Jadida","2026-01-14","ANAS"],["s114","EL HAINE NIIMA","M623220","161946727","Marocain","","JC","oui","Jadida","2026-06-15","ANAS"],["s115","KHAIF ABDELADIM","M621445","136730111","Marocain","","JC","oui","Jadida","2026-06-24","ANAS"],["s116","ANAS SLIBANI OUMAIMA","M611043","909720749","Marocain","","JC","oui","Jadida","2026-09-17","ANAS"],["s117","ANAS MBAREK KAWTAR","MA154313","199459449","Marocain","","JC","oui","Jadida","2026-09-17","ANAS"],["s118","IKHMIM IDRIS","M539964","150534808","Marocain","LOT NAJMAT EL JANOUB 3 NR 63, EL JADIDA","JC","oui","Jadida","2024-12-06","ANAS"],["s119","IMANE MHANED","MA158121","159247454","Marocain","39 DERB KFITA, AZZEMOUR","JC","oui","Jadida","2025-06-18","ANAS"],["s120","ALYAA MOUHNICH","BJ280885","138960268","Marocain","HAY EL MASSIRA IMM 61 NR 1, CASABLANCA","JC","oui","Jadida","2025-02-11","MEHDI"],["s121","IDRISSI AZAMI FAROUK","M577992","122 436 363","Marocain","DR LAHCHALFA OLD HCINE, EL JADIDA","DOS","oui","Jadida","2026-01-20","MEHDI"],["s122","HAMZA BENKHADRA","Z626603","176799656","Marocain","RUE HASSAN BAHTAT RES SALAM 2 EMES ETAGE APT 04, TAZA","JC","oui","Jadida","2024-11-19","MEHDI"],["s123","MENTAGUI MERYEM","W375999","125128598","Marocain","","JC","oui","Jadida","2026-09-04","MEHDI"],["s124","FATIMA EZZAHRA NAFIA","M541912","130470012","Marocain","","JC","oui","Jadida","2025-10-13","MEHDI"],["s125","EL FARHANY IMANE","M607407","111745353","Marocain","","JC","","Jadida","2026-11-23","MEHDI"],["s126","BOUFANE INAS","M642886","157411766","Marocain","","JC","","Jadida","2026-11-23","MEHDI"],["s127","HAFIANE MAROUANE","M692342","115527165","Marocain","11 RUE ABDELLAH GHALEB, EL JADIDA","JC","oui","Jadida","2025-11-17","MEHDI"],["s128","AZZEHIZI HAMZA","MA108302","180862215","Marocain","","JC","oui","Jadida","2026-04-29","FZ"],["s129","MARYAM MERBI","M595018","136787540","Marocain","7 LOT ESSAFA EL HARRAZ, EL JADIDA","DOS","oui","Jadida","2025-12-11","FZ"],["s130","INTISSAR EL KADDOURI","MC319251","988583425","Marocain","88 LOT EL KARAM, SIDI BENNOUR","JC","oui","Jadida","2024-11-05","FZ"],["s131","NUHA TAMIM","M668770","125103753","Marocain","NR 10 RUE ANQARA LOT MELK SI BACHIR, EL JADIDA","JC","oui","Jadida","2025-03-24","FZ"],["s132","BOUTCHICH SALAHEDINE","M581965","136065362","Marocain","","JC","oui","Jadida","2026-06-15","FZ"],["s133","ESSAMER NIAMA","M667693","153912447","Marocain","","JC","oui","Jadida","2026-06-15","FZ"],["s134","HORMATALLAH TAHA","M711268","127562062","Marocain","","JC","oui","Jadida","2026-03-23","FZ"],["s135","ACHOUNE IMANE","M465827","124095602","Marocain","21 RUE ABDELLAH GHALEB, EL JADIDA","JC","oui","Jadida","2022-09-06","FZ"],["s136","EL MAFKOUK ILHAM","J488729","162944508","Marocain","","JC","","Jadida","2026-11-23","FZ"],["s137","J.INT HASNAOUI CHOROUK","M605565","157411463","Marocain","","JC","à déclarer","Jadida","2026-11-16","CELLULE 2 (ZINEB)"],["s138","EL MEHDI BENTAGUENA","M579419","132063201","Marocain","","JC","oui","Jadida","2025-05-12","Encadrement et support"],["s139","BARKATI ANAS","MC213269","187284747","Marocain","RES EL BOUSTANE 2 APRT 17 IM, EL JADIDA","JC","oui","Jadida","2023-12-04","Encadrement et support"],["s140","ZIHRY FATIMA ZAHRA","WA343334","163339253","Marocain","14 RUE DARAA HAY EL HOUDA, BERRECHID","JC","oui","Jadida","2025-08-22","Encadrement et support"],["s141","MARWA AISSAOUI","MC261606","199750500","Marocain","17 QUARTIER SUCRERIE ZEMAMRA, SIDI BENNOUR","JC","oui","Jadida","2021-01-14","Encadrement et support"],["s142","AYMANE KADI HAJA","BK709837","194908726","Marocain","","JC","oui","Jadida","2026-05-04","Encadrement et support"],["s143","GHAZLOUNE ZINEB","CD597138","154823896","Marocain","IMM 22 APPT 3 RUE 18 NOVEMBRE HAY FARAH AV ABDELKABIR ELFASSI, FES","JC","oui","Jadida","2024-01-09","Encadrement et support"],["s144","RACHID ADFANE","BL111239","163699104","Marocain","","JC","oui","Jadida","2019-03-01","Encadrement et support"],["s145","EL MAZDI SANAE","BE599455","129122000","Marocain","","JC","oui","Jadida","2019-08-01","Encadrement et support"],["s146","KENZA MIFDAL","M589110","17777025","Marocain","","JC","oui","Jadida","2026-03-11","Encadrement et support"],["s147","KHASSACHI KHADOUJ","M233838","168075018","Marocain","RUE 8 NR 6 CITE PORTUGAISE EL JADIDA, EL JADIDA","JC","oui","Jadida","2019-08-26","Encadrement et support"],["s27","NEJMEDDINE ISMAIL","BK664487","147799714","","","GC","oui","Casa","2026-11-16","Arrêts et abandons"],["s89","TABARAK MOHAMED","BH627870","194921255","","","GC","oui","Casa","2026-10-07","Arrêts et abandons"],["s90","MANANGOU BEN CHAUSSON","PROB PASSEPORT","","","","HC","non","Casa","2025-10-06","Arrêts et abandons"],["s91","YOUSSOU DIOP","A04935115","100614151","Sénégalais","","WOW","oui","Casa","2025-11-10","Arrêts et abandons"],["s92","FAYE OULIMATA","A0361281","191814952","Sénégalais","LOT AL MOUSTAKBAL IMM 421 APPT N 8 GH 47 SIDI MAAROUF, CASABLANCA","WOW","oui","Casa","2026-10-06","Arrêts et abandons"],["s93","GOMEZ RACHEL","PASSEPORT","","","","HC","non","Casa","2026-01-28","Arrêts et abandons"],["s94","SENEKIAN LEO WIFRID","O25021314","191790203","","","HC","non","Casa","2026-10-20","Arrêts et abandons"],["s95","mojtahid salma","CD929222","157407969","","","GC","oui","Casa","2026-11-06","Arrêts et abandons"],["s96","TOURE LAMINE","O05044366","","","","HC","non","Casa","2026-10-13","Arrêts et abandons"],["s97","CHAFI KHALID","BA16677","162376856","","","GC","","Casa","2026-10-29","Arrêts et abandons"],["s98","DIOUF FATOU","A04514196","","","","HC","non","Casa","2026-10-29","Arrêts et abandons"],["s99","LOUAHBI SAAD","BW6701","175653405","","","GC","","Casa","2026-10-29","Arrêts et abandons"],["s100","KAKPEGNAN MELISSA","BW05723F","","","","","","Casa","","Arrêts et abandons"],["s101","MBAYE MASSE","A03322425","","","","","","Casa","","Arrêts et abandons"],["s102","DANSOKO MANDÉ","W005356W","","","","","","Casa","","Arrêts et abandons"],["s103","Tiehoro Gnapia Stephane","23AK46375","","","","","","Casa","","Arrêts et abandons"],["s104","ABBA YAHYA","BE943858","","","","","","Casa","","Arrêts et abandons"],["s105","NIANG Adji Sokhna","A04916001","","","","","","Casa","","Arrêts et abandons"],["s106","SYLLA AISSATA","F01471OL","","","","","","Casa","","Arrêts et abandons"],["s107","SAHEED ALABI Bello","A075683Q","","","","","","Casa","","Arrêts et abandons"],["s108","BOSCO NIAMA","T364326","","","","","","Casa","","Arrêts et abandons"],["s109","AIT CHATOU BRAHIM","PB310230","","","","","","Casa","","Arrêts et abandons"],["s110","BOLI BEAUFILS GILBERT","A04890303","","","","","","Casa","","Arrêts et abandons"],["s148","J.INT HARAKAT SALMA","M651655","172745254","","","JC","à déclarer","Jadida","2026-11-04","Arrêts et abandons"],["s149","MAFROUD KHANSAE","M651220","157411867","","","JC","","Jadida","2026-11-23","Arrêts et abandons"],["s150","J.INT HAMMAL RABIE","M636356","193824551","","","JC","oui","Jadida","2026-10-22","Arrêts et abandons"],["s151","J.INT AMZIL IKRAM","BF24595","157411362","","","JC","à déclarer","Jadida","2026-11-16","Arrêts et abandons"],["s152","J.INT KAMAL KHADIJA","MA163321","157411665","","","JC","","Jadida","2026-11-23","Arrêts et abandons"],["s153","J.INT HAFIDI AYA","MC347097","157410360","","","JC","à déclarer","Jadida","2026-11-04","Arrêts et abandons"],["s154","J.INT SAFOUH FATIMA","W414826","148678454","","","JC","oui","Jadida","2026-09-17","Arrêts et abandons"]];
+const SEED_S=[["s30","MAVOUNGOU PRUDENCE","AB08661M","","Étranger","","HC","","Casa","2026-10-29","RYM","2026-12-11"],["s50","BASSOUD ADAM","BE949453","179490756","Marocain","","GC","oui","Casa","2026-11-16","BASSAOUI","2026-12-11"],["s19","TALS HAFSA","BJ498901","157408264","","","GC","oui","Casa","2026-11-06","SAMAH","2026-12-11"]];
+
+const KEY="salaries_v3",OLDS=["salaries_v2","salaries_v1"],SEED_TAG="excel-2026-12-11";
+const mk=r=>({id:r[0],nom:r[1],cin:r[2],cnss:r[3],nat:r[4],adr:r[5],ste:r[6],decl:r[7],site:r[8],integ:r[9],equipe:r[10]});
+const FRESH_A=SEED_A.map(mk),FRESH_S=SEED_S.map(r=>Object.assign(mk(r),{sortie:r[11]||""}));
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+const PH=/PASSEPORT/i,EXTRA=["cnss","nat","adr","ste","decl","site","integ","equipe"];
+const BY={};FRESH_A.concat(FRESH_S).forEach(e=>BY[e.id]=e);
+function normNat(v){
+ const s=String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().trim();
+ if(!s)return "";
+ if(s.indexOf("MAROC")>=0)return "Marocain";
+ if(s.indexOf("SENEGAL")>=0)return "Sénégalais";
+ return "Étranger";
+}
+function fix(e,by){
+ const f=by[e.id];
+ e.nat=normNat(e.nat);
+ if(f){
+  if((!e.cin||PH.test(e.cin))&&f.cin&&!PH.test(f.cin))e.cin=f.cin;
+  EXTRA.forEach(k=>{if(!e[k]&&f[k])e[k]=f[k]});
+ }
+ EXTRA.concat(["cin","nom"]).forEach(k=>{if(e[k]==null)e[k]=""});
+ return e;
+}
+const nz=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’']/g," ").replace(/\s+/g," ").trim();
+const keyC=c=>{const s=String(c||"").toUpperCase().replace(/\s+/g,"");return s&&!PH.test(s)?s:""};
+const cl=o=>JSON.parse(JSON.stringify(o));
+let S=load(KEY),firstRun=false;
+if(!S||!S.actifs){
+ let old=null;
+ for(const k of OLDS){old=load(k);if(old&&old.actifs)break;old=null}
+ if(old){
+  S={actifs:old.actifs.map(e=>fix(e,BY)),sortants:(old.sortants||[]).map(e=>fix(e,BY))};
+ }else{S={actifs:cl(FRESH_A),sortants:cl(FRESH_S),applied:[SEED_TAG]};firstRun=true}
+}
+[].concat(S.actifs,S.sortants).forEach(e=>{if(e.equipe==null)e.equipe=(BY[e.id]||{}).equipe||""});
+if(!S.types||typeof S.types!="object")S.types={};
+if(!Array.isArray(S.applied))S.applied=[];
+/* Données du fichier Excel du 11/12/2026 : complète les fiches déjà enregistrées sur cet appareil, sans rien effacer */
+if(S.applied.indexOf(SEED_TAG)<0){
+ const all=[].concat(S.actifs,S.sortants);
+ const findSeed=f=>all.find(e=>e.id==f.id&&nz(e.nom)==nz(f.nom))||all.find(e=>keyC(f.cin)&&keyC(e.cin)==keyC(f.cin))||all.find(e=>nz(e.nom)==nz(f.nom));
+ FRESH_A.concat(FRESH_S).forEach(f=>{
+  const e=findSeed(f);
+  if(!e){const n=cl(f);if(f.sortie!=null)S.sortants.push(n);else S.actifs.push(n);all.push(n);return}
+  if((!e.cin||PH.test(e.cin))&&f.cin&&!PH.test(f.cin))e.cin=f.cin;
+  EXTRA.forEach(k=>{if(!e[k]&&f[k])e[k]=f[k]});
+  if(f.sortie!=null){const i=S.actifs.indexOf(e);if(i>=0){S.actifs.splice(i,1);e.sortie=e.sortie||f.sortie;S.sortants.unshift(e)}}
+ });
+ S.applied.push(SEED_TAG);
+}
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+let tab=0,sf="",ef="",uid=Date.now(),mt;
+const $=id=>document.getElementById(id);
+let saveOK=true;
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(S));
+  if(localStorage.getItem(KEY)==null)throw 0;
+  saveOK=true;const d=new Date(),p=n=>String(n).padStart(2,"0");
+  $("saved").textContent="✔ Enregistré à "+p(d.getHours())+":"+p(d.getMinutes());$("saved").style.color="";
+  return true;
+ }catch(e){
+  saveOK=false;$("saved").textContent="⚠ Enregistrement impossible";$("saved").style.color="var(--rd)";
+  return false;
+ }
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function say(t){$("msg").textContent=t;clearTimeout(mt);mt=setTimeout(()=>{$("msg").textContent=""},3500)}
+const DEC=["","oui","non","à déclarer"],NATS=["","Marocain","Sénégalais","Étranger"];
+const TEAMS=["MOUSTAKIM","SAMAH","RYM","SAFAE","BASSAOUI","ANAS","MEHDI","FZ","CELLULE 2 (ZINEB)"],OTHERS=["Formation","Encadrement et support","Arrêts et abandons"];
+const DEFT={"Formation":"formation","Encadrement et support":"cadre","Arrêts et abandons":"arret"};
+const gtype=n=>!n?"none":(S.types&&S.types[n])||DEFT[n]||"team";
+const TYPES=[["team","Manager (équipe)"],["formation","Formation"],["cadre","Encadrement / support"],["arret","Arrêts et abandons"]];
+const TRANK={formation:3000,cadre:4000,arret:5000,none:9000};
+if(!Array.isArray(S.order))S.order=TEAMS.slice();
+function ensureOrder(n){if(n&&gtype(n)=="team"&&S.order.indexOf(n)<0)S.order.push(n)}
+const eqRank=n=>{const t=gtype(n);if(t=="team"){const i=S.order.indexOf(n);return i>=0?i:2000}return TRANK[t]};
+const eqCmp=(a,b)=>eqRank(a)-eqRank(b)||String(a).localeCompare(String(b));
+const eqLabel=n=>!n?"Sans équipe":gtype(n)=="team"?"Équipe "+n:n;
+const isArret=e=>gtype(e.equipe)=="arret";
+const usedEq=()=>[...new Set([].concat(S.actifs,S.sortants).map(e=>e.equipe).filter(Boolean))];
+const allEq=()=>[...new Set([].concat(TEAMS,OTHERS,usedEq()))];
+function canonEq(v,excl){
+ v=String(v||"").replace(/\s+/g," ").trim().replace(/^[ée]quipe\s+/i,"");
+ if(!v)return "";
+ const hit=allEq().find(n=>n!=excl&&nz(n)==nz(v));
+ return hit||v.toUpperCase();
+}
+function renameGroup(from,raw){
+ let to=String(raw||"").replace(/\s+/g," ").trim();
+ if(!to){say("Le nom ne peut pas être vide");render();return}
+ if(gtype(from)=="team")to=canonEq(to,from);
+ else{const hit=allEq().find(n=>n!=from&&nz(n)==nz(to));to=hit||to}
+ if(to==from){render();return}
+ const exists=allEq().indexOf(to)>=0,ty=gtype(from);
+ let n=0;
+ [].concat(S.actifs,S.sortants).forEach(e=>{if((e.equipe||"")==from){e.equipe=to;n++}});
+ if(!exists)S.types[to]=ty;
+ delete S.types[from];
+ const oi=S.order.indexOf(from);
+ if(oi>=0){if(S.order.indexOf(to)<0)S.order[oi]=to;else S.order.splice(oi,1)}
+ if(ef==from)ef=to;
+ save();say("« "+eqLabel(from)+" » renommé en « "+eqLabel(to)+" » ("+n+" salarié"+(n>1?"s":"")+")");render();
+}
+const socClass=v=>{const c=String(v||"").trim().toUpperCase();return ["GC","WOW","DOS","JC","HC"].indexOf(c)>=0?"soc-"+c:""};
+const COLS=[["",44,"f0"],["Société",106,"f1"],["Nom et prénom",230,"f2"],["CIN / Passeport",130],["CNSS",120],["Nationalité",130],["Date d’intégration",150],["Adresse",300],["Déclaré",112],["Site",90],["Équipe / Manager",180]];
+function fr(d){return d&&/^\d{4}-\d\d-\d\d$/.test(d)?d.split("-").reverse().join("/"):d||""}
+const TITLES=["Salariés actifs","Arrêts et abandons","Sortants","Statistiques"];
+const MQ=window.matchMedia("(max-width:820px)");
+let mob=MQ.matches;
+const openCards=new Set();
+const listEl=()=>mob?$("cards"):$("tb");
+/* champs de saisie (tableau et cartes) */
+const ctl=(e,k,l,o)=>`<input data-id="${e.id}" data-k="${k}" value="${esc(e[k])}" ${o&&o.ls?'list="'+o.ls+'"':""} ${o&&o.t?'type="'+o.t+'"':""} ${o&&o.ic?'class="'+o.ic+'"':""} aria-label="${l}">`;
+const sctl=(e,k,l,opts)=>`<select data-id="${e.id}" data-k="${k}" aria-label="${l}">${opts.map(o=>`<option${o==e[k]?" selected":""}>${o}</option>`).join("")}</select>`;
+const pillH=e=>e.site?`<span class="pill ${e.site=="Casa"?"casa":"jad"}">${esc(e.site)}</span>`:"—";
+function actH(e){
+ const to=e.site=="Casa"?["Jadida"]:e.site=="Jadida"?["Casa"]:["Casa","Jadida"];
+ return tab==2?`<button class="btn g s" data-re="${e.id}">Réintégrer</button>`
+  :to.map(s=>`<button class="btn s" data-to="${s}" data-id="${e.id}">→ ${s}</button>`).join(" ")+` <button class="btn d s" data-del="${e.id}">Supprimer</button>`;
+}
+function grpEdit(n,c){
+ const ty=gtype(n);
+ return `<select class="gt" data-grp="${esc(n)}" aria-label="Type du groupe">${TYPES.map(o=>`<option value="${o[0]}"${o[0]==ty?" selected":""}>${o[1]}</option>`).join("")}</select> <input class="gn" data-grp="${esc(n)}" value="${esc(n)}" aria-label="Nom du groupe">`+(c!=null?` <b>— ${c}</b>`:"")+(ty=="team"?`<button class="btn s" type="button" data-addto="${esc(n)}">+ Ajouter des salariés</button>`:"");
+}
+function render(){
+ document.body.classList.toggle("mob",mob);
+ document.body.dataset.tab=tab;
+ const AR=S.actifs.filter(isArret);
+ const base=tab==2?S.sortants:tab==1?AR:S.actifs.filter(e=>!isArret(e));
+ const nA=S.actifs.length-AR.length;
+ $("c0").textContent=nA;$("c1").textContent=S.sortants.length;$("c3").textContent=AR.length;
+ $("b0").textContent=nA;$("b1").textContent=S.sortants.length||"";$("b3").textContent=AR.length||"";
+ ["t0","t1","t2","t3"].forEach((id,i)=>$(id).className=tab==i?"on":"");
+ document.querySelectorAll("#bnav [data-tab]").forEach(b=>b.className=b.dataset.tab==tab?"on":"");
+ $("ptitle").textContent=TITLES[tab];
+ $("psub").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const sb=tab==3?S.actifs.filter(e=>!isArret(e)):base;
+ $("n0").textContent=sb.length;
+ $("n1").textContent=sb.filter(e=>e.site=="Casa").length;
+ $("n2").textContent=sb.filter(e=>e.site=="Jadida").length;
+ $("f0b").className=sf==""?"on":"";$("f1b").className=sf=="Casa"?"on":"";$("f2b").className=sf=="Jadida"?"on":"";
+ usedEq().forEach(ensureOrder);
+ const names=usedEq().sort(eqCmp);
+ if(ef&&names.indexOf(ef)<0)ef="";
+ $("fe").innerHTML='<option value="">Toutes les équipes</option>'+names.map(n=>`<option value="${esc(n)}"${n==ef?" selected":""}>${esc(eqLabel(n))}</option>`).join("");
+ $("teams").innerHTML=allEq().sort(eqCmp).map(n=>`<option>${esc(n)}</option>`).join("");
+ if(tab==3){$("mgr").classList.remove("show");stats();return}
+ const q=$("q").value.toLowerCase().trim();
+ const list=base.filter(e=>(!sf||e.site==sf)&&(!ef||e.equipe==ef)&&(!q||[e.nom,e.cin,e.cnss,e.nat,e.adr,e.ste,e.decl,e.site,e.equipe,fr(e.integ)].join(" ").toLowerCase().includes(q)));
+ kpis(list);
+ const groups=[["Casa",list.filter(e=>e.site=="Casa")],["Jadida",list.filter(e=>e.site=="Jadida")],["Sans site",list.filter(e=>e.site!="Casa"&&e.site!="Jadida")]].filter(g=>g[1].length);
+ const plu=n=>n>1?"s":"";
+ const emptyT="Aucun salarié"+(tab==2?" sortant":tab==1?" en arrêt ou abandon":"")+".";
+ if(mob){
+  $("tb").innerHTML="";
+  const card=e=>{
+   const sub=[e.nat,e.integ?"Intégré le "+fr(e.integ):"",e.decl?"Déclaré : "+e.decl:"",tab==2&&e.sortie?"Sorti le "+fr(e.sortie):""].filter(Boolean).map(esc).join(" · ");
+   const F=(lab,h,w)=>`<div${w?' class="w"':""}><label>${lab}</label>${h}</div>`;
+   return `<div class="ec" data-cid="${e.id}"><div class="ec-top"><span class="chip ${socClass(e.ste)}">${esc(e.ste||"—")}</span><div class="ec-id"><div class="ec-nm">${esc(e.nom)}</div><div class="ec-sub">${sub||"&nbsp;"}</div></div>${pillH(e)}</div>
+<details data-open="${e.id}"${openCards.has(e.id)?" open":""}><summary>Voir et modifier la fiche</summary><div class="ec-g">${F("Nom et prénom",ctl(e,"nom","Nom"),1)}${F("Société",ctl(e,"ste","Société",{ls:"socs",ic:socClass(e.ste)}))}${F("Déclaré",sctl(e,"decl","Déclaré",DEC))}${F("CIN / Passeport",ctl(e,"cin","CIN"))}${F("CNSS",ctl(e,"cnss","CNSS"))}${F("Nationalité",sctl(e,"nat","Nationalité",NATS))}${F("Date d’intégration",ctl(e,"integ","Date d’intégration",{t:"date"}))}${F("Adresse",ctl(e,"adr","Adresse"),1)}${F("Équipe / Manager",ctl(e,"equipe","Équipe",{ls:"teams"}),1)}${tab==2?F("Date de sortie",ctl(e,"sortie","Date de sortie",{t:"date"}),1):""}</div><div class="ec-a">${actH(e)}</div></details></div>`;
+  };
+  const th=(n,c)=>n?`<div class="ct2"><span>${esc(eqLabel(n))}</span><span class="nb">${c}</span><details><summary>Modifier le groupe</summary><div class="gedit">${grpEdit(n)}</div></details></div>`:`<div class="ct2"><span>Sans équipe</span><span class="nb">${c}</span></div>`;
+  $("cards").innerHTML=groups.length?groups.map(g=>{
+   const eqs=[...new Set(g[1].map(e=>e.equipe||""))].sort(eqCmp);
+   return `<div class="cg">${g[0]} — ${g[1].length} salarié${plu(g[1].length)}</div>`+eqs.map(q2=>{const L=g[1].filter(e=>(e.equipe||"")==q2);return th(q2,L.length)+L.map(card).join("")}).join("");
+  }).join(""):`<div class="ec empty">${emptyT}</div>`;
+  return;
+ }
+ $("cards").innerHTML="";
+ const cols=COLS.concat(tab==2?[["Date de sortie",130]]:[]).concat([["",200]]);
+ const w=cols.reduce((a,c)=>a+c[1],0);
+ $("tbl").style.width=w+"px";
+ $("cg").innerHTML=cols.map(c=>`<col style="width:${c[1]}px">`).join("");
+ $("th").innerHTML="<tr>"+cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")+"</tr>";
+ const td=(h,c)=>`<td${c?` class="${c}"`:""}>${h}</td>`;
+ const tr=(e,i)=>`<tr class="r"><td class="n f0">${i+1}</td>${td(ctl(e,"ste","Société",{ls:"socs",ic:socClass(e.ste)}),"f1")}${td(ctl(e,"nom","Nom"),"f2")}${td(ctl(e,"cin","CIN"))}${td(ctl(e,"cnss","CNSS"))}${td(sctl(e,"nat","Nationalité",NATS))}${td(ctl(e,"integ","Date d’intégration",{t:"date"}))}${td(ctl(e,"adr","Adresse"))}${td(sctl(e,"decl","Déclaré",DEC))}<td>${pillH(e)}</td>${td(ctl(e,"equipe","Équipe",{ls:"teams"}))}`+
+  (tab==2?td(ctl(e,"sortie","Date de sortie",{t:"date"})):"")+`<td style="white-space:nowrap">${actH(e)}</td></tr>`;
+ const gh=(n,c)=>n?`<tr class="g"><td colspan="${cols.length}" class="gh2"><span>${grpEdit(n,c)}</span></td></tr>`:`<tr class="g"><td colspan="${cols.length}" class="gh2"><span>Sans équipe — ${c}</span></td></tr>`;
+ $("tb").innerHTML=groups.length?groups.map(g=>{
+  let k=0;
+  const eqs=[...new Set(g[1].map(e=>e.equipe||""))].sort(eqCmp);
+  return `<tr class="g"><td colspan="${cols.length}" class="gh"><span>${g[0]} — ${g[1].length} salarié${plu(g[1].length)}</span></td></tr>`+
+   eqs.map(q2=>{const L=g[1].filter(e=>(e.equipe||"")==q2);return gh(q2,L.length)+L.map(e=>tr(e,k++)).join("")}).join("");
+ }).join(""):`<tr><td colspan="${cols.length}" class="empty">${emptyT}</td></tr>`;
+}
+function kpis(L){
+ const decl=L.filter(e=>e.decl=="oui").length,nd=L.filter(e=>e.decl=="non"||e.decl=="à déclarer").length;
+ const eqs=new Set(L.map(e=>e.equipe).filter(n=>n&&gtype(n)=="team")).size;
+ const K=[["k1","i-users",tab==2?"Sortants affichés":tab==1?"En arrêt ou abandon":"Salariés affichés",L.length],["k2","i-check","Déclarés",decl],["k3","i-alert","Non déclarés ou à déclarer",nd],["k4","i-layers","Équipes de managers",eqs]];
+ $("kpis").innerHTML=K.map(k=>`<div class="kpi ${k[0]}"><div class="kb"><svg class="ic"><use href="#${k[1]}"/></svg></div><div><div class="kl">${k[2]}</div><div class="kv">${k[3]}</div></div></div>`).join("");
+}
+function stats(){
+ const A=S.actifs.filter(e=>(!sf||e.site==sf)&&!isArret(e));
+ const AR=S.actifs.filter(e=>(!sf||e.site==sf)&&isArret(e));
+ const TM=A.filter(e=>gtype(e.equipe)=="team"),CD=A.filter(e=>gtype(e.equipe)=="cadre"),AU=A.filter(e=>["team","cadre","arret"].indexOf(gtype(e.equipe))<0);
+ $("sinfo").textContent=(sf?"Site : "+sf:"Tous les sites")+" — "+A.length+" salarié"+(A.length>1?"s":"")+" actif"+(A.length>1?"s":"")+" : "+TM.length+" chez les managers, "+CD.length+" en encadrement et support, "+AU.length+" autres (formation, sans équipe) — hors "+AR.length+" en arrêts et abandons";
+ const defs=[["Marocain","Marocains"],["Sénégalais","Sénégalais"],["Étranger","Étrangers"],["","Non renseigné"]];
+ const cards=L=>{
+  const T=L.length;
+  const pc=n=>T?(Math.round(n*1000/T)/10).toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1})+" %":"0,0 %";
+  if(!T)return '<p class="cnt">Aucun salarié.</p>';
+  return defs.map(d=>{
+   const n=L.filter(e=>(e.nat||"")==d[0]).length;
+   if(!d[0]&&!n)return "";
+   return `<div class="card${d[0]?"":" nr"}"><div class="l">${d[1]}</div><div class="v">${n}</div><div class="pc">${pc(n)}</div><div class="track"><i style="width:${n*100/T}%"></i></div></div>`;
+  }).join("");
+ };
+ const note=(L,lab)=>{const nr=L.filter(e=>!e.nat).length;return "Total "+lab+" : "+L.length+(nr?" — "+nr+" salarié"+(nr>1?"s":"")+" sans nationalité renseignée (à choisir dans la colonne Nationalité).":"")};
+ $("sgrid").innerHTML=cards(TM);$("stot").textContent=note(TM,"chez les managers");
+ $("cgrid").innerHTML=cards(CD);$("ctot").textContent=note(CD,"encadrement et support");
+ const NA=["Marocain","Sénégalais","Étranger"];
+ const tab2=(L,thead,tbody,first,rows,totLab)=>{
+  const showNR=L.some(e=>!e.nat);
+  $(thead).innerHTML="<tr><th>"+first+"</th><th>Marocains</th><th>Sénégalais</th><th>Étrangers</th>"+(showNR?"<th>Non renseigné</th>":"")+"<th>Total</th></tr>";
+  const cnt=M=>NA.map(a=>M.filter(e=>e.nat==a).length).concat(showNR?[M.filter(e=>!e.nat).length]:[]).concat([M.length]);
+  const rw=(lab,M,cls)=>`<tr class="${cls||""}"><td>${esc(lab)}</td>${cnt(M).map(n=>`<td>${n}</td>`).join("")}</tr>`;
+  $(tbody).innerHTML=L.length?rows.map(r=>rw(r[0],r[1])).join("")+(totLab?rw(totLab,L,"tt"):""):`<tr><td colspan="${showNR?6:5}" class="empty">Aucun salarié.</td></tr>`;
+ };
+ const tn=[...new Set(TM.map(e=>e.equipe))].sort(eqCmp);
+ tab2(TM,"mth","mtb","Manager / équipe",tn.map(n=>["Équipe "+n,TM.filter(e=>e.equipe==n)]),"Total des managers");
+ const on=[...new Set(AU.map(e=>e.equipe||""))].sort(eqCmp);
+ tab2(AU,"oth","otb","Groupe",on.map(n=>[eqLabel(n),AU.filter(e=>(e.equipe||"")==n)]),"Total");
+}
+const find=id=>S.actifs.find(e=>e.id==id)||S.sortants.find(e=>e.id==id);
+function flash(id){
+ const c=listEl();let r=null;
+ if(mob)r=c.querySelector('.ec[data-cid="'+id+'"]');
+ else{const el=c.querySelector('input[data-id="'+id+'"][data-k="nom"]');r=el&&el.closest("tr")}
+ if(r){r.classList.add("hl");r.scrollIntoView({block:"center"});setTimeout(()=>r.classList.remove("hl"),2500)}
+}
+function onInput(ev){const t=ev.target;if(t.dataset.k&&t.dataset.k!="equipe"){const e=find(t.dataset.id);if(!e)return;e[t.dataset.k]=t.value;if(t.dataset.k=="ste")t.className=socClass(t.value);save()}}
+function onChange(ev){
+ const t=ev.target;
+ if("grp" in t.dataset){
+  const g=t.dataset.grp;
+  if(t.classList.contains("gt")){
+   S.types[g]=t.value;save();
+   const lab=(TYPES.find(o=>o[0]==t.value)||[0,""])[1];
+   say("« "+g+" » classé : "+lab);render();
+  }else renameGroup(g,t.value);
+  return;
+ }
+ if(t.dataset.k!="equipe")return;
+ const e=find(t.dataset.id),v=canonEq(t.value);
+ if((e.equipe||"")==v){t.value=v;return}
+ e.equipe=v;save();
+ say(e.nom+(v?" : rangé dans « "+eqLabel(v)+" »":" : retiré de son équipe"));
+ render();flash(e.id);
+}
+function onClick(ev){
+ const b=ev.target.closest("button");if(!b)return;
+ const d=b.dataset;
+ if(d.addto!=null){openMgr(d.addto);return}
+ if(d.to){const e=find(d.id);e.site=d.to;save();say(e.nom+" transféré à "+d.to);render()}
+ if(d.del){const i=S.actifs.findIndex(e=>e.id==d.del);const e=S.actifs[i];
+  if(d.sure!="1"){b.textContent="Confirmer ?";d.sure="1";setTimeout(()=>{b.textContent="Supprimer";d.sure=""},3000);return}
+  S.actifs.splice(i,1);e.sortie=new Date().toISOString().slice(0,10);S.sortants.unshift(e);save();say(e.nom+" déplacé dans les sortants");render()}
+ if(d.re){const i=S.sortants.findIndex(e=>e.id==d.re);const e=S.sortants.splice(i,1)[0];delete e.sortie;S.actifs.push(e);save();say(e.nom+" réintégré");render()}
+}
+["tb","cards"].forEach(id=>{const el=$(id);el.addEventListener("input",onInput);el.addEventListener("change",onChange);el.addEventListener("click",onClick)});
+$("cards").addEventListener("toggle",ev=>{const id=ev.target.dataset&&ev.target.dataset.open;if(!id)return;if(ev.target.open)openCards.add(id);else openCards.delete(id)},true);
+const setTab=i=>{tab=i;closeAll();render();window.scrollTo(0,0)};
+["t0","t1","t2","t3"].forEach((id,i)=>$(id).onclick=()=>setTab(i));
+$("bnav").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;if(b.dataset.more){$("more").classList.add("show");return}setTab(+b.dataset.tab)});
+$("f0b").onclick=()=>{sf="";render()};$("f1b").onclick=()=>{sf="Casa";render()};$("f2b").onclick=()=>{sf="Jadida";render()};
+$("q").oninput=render;$("fe").onchange=()=>{ef=$("fe").value;render()};
+(MQ.addEventListener?MQ.addEventListener.bind(MQ,"change"):MQ.addListener.bind(MQ))(()=>{mob=MQ.matches;render()});
+/* fenêtres */
+function closeAll(){document.querySelectorAll(".ov.show").forEach(o=>o.classList.remove("show"));msel.clear()}
+document.addEventListener("click",ev=>{
+ const c=ev.target.closest("[data-close]");if(c){$(c.dataset.close).classList.remove("show");return}
+ if(ev.target.classList&&ev.target.classList.contains("ov")){ev.target.classList.remove("show");if(ev.target.id=="mgr")msel.clear()}
+ const a=ev.target.closest("[data-act]");if(a){$("more").classList.remove("show");$(a.dataset.act).click()}
+});
+document.addEventListener("keydown",ev=>{if(ev.key=="Escape")closeAll()});
+$("moreb").onclick=()=>$("more").classList.add("show");
+function openForm(){$("form").classList.add("show");if(sf)$("f_site").value=sf;if(ef)$("f_eq").value=ef;setTimeout(()=>$("f_nom").focus(),50)}
+$("addb").onclick=openForm;$("fab").onclick=openForm;
+$("save").onclick=()=>{
+ const nom=$("f_nom").value.trim();if(!nom){$("f_nom").focus();return}
+ const nid="n"+(uid++);
+ S.actifs.push({id:nid,nom,cin:$("f_cin").value.trim(),cnss:$("f_cnss").value.trim(),nat:$("f_nat").value,integ:$("f_int").value,adr:$("f_adr").value.trim(),equipe:canonEq($("f_eq").value),ste:$("f_ste").value.trim(),decl:$("f_decl").value,site:$("f_site").value});
+ ["nom","cin","cnss","adr","ste","int","eq"].forEach(k=>$("f_"+k).value="");$("f_decl").value="";$("f_nat").value="";
+ $("form").classList.remove("show");
+ tab=isArret(S.actifs[S.actifs.length-1])?1:0;$("q").value="";save();render();say(nom+" ajouté");flash(nid);
+};
+$("thm").onclick=()=>{
+ const r=document.documentElement,cur=r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur=="dark"?"light":"dark";
+ r.dataset.theme=nx;try{localStorage.setItem("registre_theme",nx)}catch(e){}
+};
+
+const msel=new Set();
+function mCount(){$("m_cnt").textContent=msel.size+" salarié"+(msel.size>1?"s":"")+" sélectionné"+(msel.size>1?"s":"")}
+function mgrList(){
+ const name=canonEq($("m_name").value),q=nz($("m_q").value),stt=$("m_site").value;
+ const L=S.actifs.filter(e=>(!stt||e.site==stt)&&(!q||nz([e.nom,e.cin,e.ste,e.equipe].join(" ")).indexOf(q)>=0));
+ $("m_list").innerHTML=L.length?L.map(e=>{
+  const inT=!!name&&e.equipe==name;
+  return `<label class="mr${inT?" dis":""}"><input type="checkbox" data-mid="${e.id}"${inT||msel.has(e.id)?" checked":""}${inT?" disabled":""}><span>${esc(e.nom)}</span><span class="mm">${esc(e.ste||"—")} · ${esc(e.site||"—")} · ${esc(eqLabel(e.equipe))}${inT?" (déjà dans l’équipe)":""}</span></label>`;
+ }).join(""):'<div class="empty">Aucun salarié.</div>';
+ mCount();
+}
+function openMgr(name){
+ msel.clear();$("m_name").value=name||"";$("m_q").value="";$("m_site").value="";
+ $("mgr").classList.add("show");mgrList();
+ setTimeout(()=>(name?$("m_q"):$("m_name")).focus(),50);
+}
+$("addm").onclick=()=>openMgr("");
+$("m_cancel").onclick=$("m_x").onclick=()=>{$("mgr").classList.remove("show");msel.clear()};
+$("m_name").oninput=mgrList;$("m_q").oninput=mgrList;$("m_site").onchange=mgrList;
+$("m_list").addEventListener("change",ev=>{const t=ev.target;if(t.dataset.mid){if(t.checked)msel.add(t.dataset.mid);else msel.delete(t.dataset.mid);mCount()}});
+$("m_all").onclick=()=>{
+ const cb=[...$("m_list").querySelectorAll("input[data-mid]:not(:disabled)")];
+ const allOn=cb.length&&cb.every(c=>c.checked);
+ cb.forEach(c=>{c.checked=!allOn;if(c.checked)msel.add(c.dataset.mid);else msel.delete(c.dataset.mid)});
+ mCount();
+};
+$("m_ok").onclick=()=>{
+ const name=canonEq($("m_name").value);
+ if(!name){$("m_name").focus();say("Écris le nom du manager");return}
+ if(allEq().indexOf(name)>=0&&gtype(name)!="team"){
+  say("« "+name+" » est un groupe de type « "+(TYPES.find(o=>o[0]==gtype(name))||[0,""])[1]+" » : choisis un autre nom de manager");return;
+ }
+ const ids=[...msel].filter(id=>{const e=S.actifs.find(x=>x.id==id);return e&&e.equipe!=name});
+ if(!ids.length){say("Coche au moins un salarié à ajouter");return}
+ if(usedEq().indexOf(name)<0)S.types[name]="team";
+ ids.forEach(id=>{S.actifs.find(x=>x.id==id).equipe=name});
+ save();
+ tab=0;sf="";ef="";$("q").value="";
+ $("mgr").classList.remove("show");msel.clear();
+ render();
+ say(ids.length+" salarié"+(ids.length>1?"s":"")+" ajouté"+(ids.length>1?"s":"")+" à « Équipe "+name+" »");
+ if(mob)flash(ids[0]);
+ else{const gi=[...$("tb").querySelectorAll("input.gn")].find(i=>i.dataset.grp==name);
+ if(gi){const r=gi.closest("tr");r.classList.add("hl");r.scrollIntoView({block:"center"});setTimeout(()=>r.classList.remove("hl"),2500)}}
+};
+
+/* ===== Export Excel ===== */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zipParts(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0,cdl=0;
+ const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+ files.forEach(f=>{
+  const nm=enc.encode(f.name),d=enc.encode(f.text),crc=CRC(d);
+  const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,33,0,...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),0,0]);
+  const ch=new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,33,0,...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]);
+  parts.push(lh,nm,d);cd.push(ch,nm);off+=lh.length+nm.length+d.length;cdl+=ch.length+nm.length;
+ });
+ const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),0,0]);
+ return parts.concat(cd,[end]);
+}
+const esx=s=>String(s==null?"":s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function colL(i){let s="";for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}
+function serial(d){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5):null}
+const Sx=(v,s)=>({v:v==null?"":v,s:s||0,k:"s"}),Nx=(v,s)=>({v,s:s||0,k:"n"});
+function sheetXml(rows,widths,freeze){
+ let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">'+(freeze?'<pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/>':'')+'</sheetView></sheetViews><cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")+'</cols><sheetData>';
+ rows.forEach((r,ri)=>{
+  x+=`<row r="${ri+1}">`;
+  r.forEach((c,ci)=>{
+   const ref=colL(ci)+(ri+1);
+   if(c.k=="n"&&c.v!=null)x+=`<c r="${ref}" s="${c.s}"><v>${c.v}</v></c>`;
+   else if(c.v!=="")x+=`<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${esx(c.v)}</t></is></c>`;
+   else if(c.s)x+=`<c r="${ref}" s="${c.s}"/>`;
+  });
+  x+="</row>";
+ });
+ return x+"</sheetData></worksheet>";
+}
+const SOCX={GC:2,WOW:3,DOS:4,JC:5,HC:9};
+function buildXlsx(){
+ const HD=["Société","Nom et prénom","CIN / Passeport","CNSS","Nationalité","Date d’intégration","Adresse","Déclaré","Site","Équipe / Manager"];
+ const W=[10,32,18,14,14,18,48,12,10,24];
+ const row=(e,out)=>{
+  const sc=SOCX[String(e.ste||"").trim().toUpperCase()]||0,d=serial(e.integ);
+  const r=[Sx(e.ste,sc),Sx(e.nom),Sx(e.cin),Sx(e.cnss),Sx(e.nat),d==null?Sx(e.integ||""):Nx(d,6),Sx(e.adr),Sx(e.decl),Sx(e.site),Sx(e.equipe)];
+  if(out){const ds=serial(e.sortie);r.push(ds==null?Sx(e.sortie||""):Nx(ds,6))}
+  return r;
+ };
+ const head=out=>HD.concat(out?["Date de sortie"]:[]).map(h=>Sx(h,1));
+ const sheets=[];
+ ["Casa","Jadida"].forEach(s=>sheets.push({n:s,rows:[head()].concat(S.actifs.filter(e=>!isArret(e)&&e.site==s).map(e=>row(e))),w:W,f:1}));
+ const ns=S.actifs.filter(e=>!isArret(e)&&e.site!="Casa"&&e.site!="Jadida");
+ if(ns.length)sheets.push({n:"Sans site",rows:[head()].concat(ns.map(e=>row(e))),w:W,f:1});
+ sheets.push({n:"Arrêts et abandons",rows:[head()].concat(S.actifs.filter(isArret).map(e=>row(e))),w:W,f:1});
+ sheets.push({n:"Sortants",rows:[head(1)].concat(S.sortants.map(e=>row(e,1))),w:W.concat([16]),f:1});
+ const TM=S.actifs.filter(e=>gtype(e.equipe)=="team"),CD=S.actifs.filter(e=>gtype(e.equipe)=="cadre"),AU=S.actifs.filter(e=>["team","cadre","arret"].indexOf(gtype(e.equipe))<0);
+ const st=[];
+ const NAT4=[["Marocain","Marocain"],["Sénégalais","Sénégalais"],["Étranger","Étranger"],["","Non renseigné"]];
+ const natBlock=(title,pool)=>{
+  const sc=[pool,pool.filter(e=>e.site=="Casa"),pool.filter(e=>e.site=="Jadida")];
+  st.push([Sx(title,8)]);
+  st.push(["Nationalité","Tous : effectif","Tous : %","Casa : effectif","Casa : %","Jadida : effectif","Jadida : %"].map(x=>Sx(x,1)));
+  NAT4.forEach(d=>{const r=[Sx(d[1])];sc.forEach(L=>{const n=L.filter(e=>(e.nat||"")==d[0]).length;r.push(Nx(n),Nx(L.length?n/L.length:0,7))});st.push(r)});
+  const tt=[Sx("Total",8)];sc.forEach(L=>tt.push(Nx(L.length,8),Nx(L.length?1:0,7)));st.push(tt);st.push([Sx("")]);
+ };
+ const mrow=(lab,M,s)=>[Sx(lab,s||0)].concat(["Marocain","Sénégalais","Étranger"].map(a=>Nx(M.filter(e=>e.nat==a).length,s||0)),[Nx(M.filter(e=>!e.nat).length,s||0),Nx(M.length,s||0)]);
+ const mhead=f=>["Marocains","Sénégalais","Étrangers","Non renseigné","Total"].reduce((a,x)=>a.concat([Sx(x,1)]),[Sx(f,1)]);
+ natBlock("Salariés chez les managers",TM);
+ st.push([Sx("Par manager",8)]);st.push(mhead("Manager / équipe"));
+ [...new Set(TM.map(e=>e.equipe))].sort(eqCmp).forEach(n=>st.push(mrow("Équipe "+n,TM.filter(e=>e.equipe==n))));
+ st.push(mrow("Total des managers",TM,8));st.push([Sx("")]);
+ natBlock("Encadrement et support (cadres)",CD);
+ st.push([Sx("Autres salariés (formation, sans équipe)",8)]);st.push(mhead("Groupe"));
+ [...new Set(AU.map(e=>e.equipe||""))].sort(eqCmp).forEach(n=>st.push(mrow(eqLabel(n),AU.filter(e=>(e.equipe||"")==n))));
+ st.push(mrow("Total",AU,8));
+ sheets.push({n:"Statistiques",rows:st,w:[34,16,12,16,12,16,12],f:0});
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/';
+ const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+ const styles=X+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${["D9E1F2","FDBA74","7DD3FC","D6B48A","86EFAC","EF4444"].map(fill).join("")}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="5" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="6" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="7" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const files=[
+  {name:"[Content_Types].xml",text:X+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`+sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+`</Types>`},
+  {name:"_rels/.rels",text:X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+  {name:"xl/workbook.xml",text:X+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>`+sheets.map((s,i)=>`<sheet name="${esx(s.n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")+`</sheets></workbook>`},
+  {name:"xl/_rels/workbook.xml.rels",text:X+`<Relationships xmlns="${NS}package/2006/relationships">`+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")+`<Relationship Id="rId${sheets.length+1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:"xl/styles.xml",text:styles}
+ ].concat(sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,text:sheetXml(s.rows,s.w,s.f)})));
+ return zipParts(files);
+}
+
+/* ===== Import Excel ===== */
+async function inflateRaw(u8){
+ if(typeof DecompressionStream=="undefined")throw new Error("ce navigateur est trop ancien pour lire ce fichier, essayez avec Chrome, Edge ou Safari à jour");
+ const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+ return new Uint8Array(await new Response(s).arrayBuffer());
+}
+function unzip(buf){
+ const b=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+ let e=-1;for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--){if(dv.getUint32(i,true)==0x06054b50){e=i;break}}
+ if(e<0)throw new Error("ce n’est pas un fichier Excel .xlsx");
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};
+ for(let k=0;k<n;k++){
+  if(dv.getUint32(p,true)!=0x02014b50)throw new Error("le fichier Excel semble abîmé");
+  const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl2=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  F[td.decode(b.subarray(p+46,p+46+nl))]={m,cs,lo};p+=46+nl+xl+cl2;
+ }
+ return async name=>{
+  const f=F[name];if(!f)return null;
+  const ln=dv.getUint16(f.lo+26,true),lx=dv.getUint16(f.lo+28,true),st=f.lo+30+ln+lx,d=b.subarray(st,st+f.cs);
+  if(f.m==0)return td.decode(d);if(f.m==8)return td.decode(await inflateRaw(d));
+  throw new Error("format de compression non pris en charge");
+ };
+}
+function colIdx(ref){const m=/^([A-Z]+)/.exec(ref||"");if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1}
+async function readXlsx(buf){
+ const get=unzip(buf),P=s=>new DOMParser().parseFromString(s,"application/xml");
+ const wbT=await get("xl/workbook.xml");if(!wbT)throw new Error("ce n’est pas un fichier Excel .xlsx");
+ const wb=P(wbT),rels={},relT=await get("xl/_rels/workbook.xml.rels");
+ if(relT)[...P(relT).getElementsByTagName("Relationship")].forEach(r=>rels[r.getAttribute("Id")]=r.getAttribute("Target"));
+ const ssT=await get("xl/sharedStrings.xml");
+ const SS=ssT?[...P(ssT).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].filter(t=>!(t.parentNode&&t.parentNode.nodeName=="rPh")).map(t=>t.textContent).join("")):[];
+ const out=[];
+ for(const s of [...wb.getElementsByTagName("sheet")]){
+  const rid=s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+  let t=rels[rid];if(!t)continue;
+  t=t.charAt(0)=="/"?t.slice(1):"xl/"+t.replace(/^\.\//,"");
+  const x=await get(t);if(!x)continue;
+  const rows=[];
+  [...P(x).getElementsByTagName("row")].forEach(r=>{
+   const a=[];
+   [...r.getElementsByTagName("c")].forEach(c=>{
+    const ci=colIdx(c.getAttribute("r")),ty=c.getAttribute("t");let v;
+    if(ty=="inlineStr")v=[...c.getElementsByTagName("t")].map(z=>z.textContent).join("");
+    else{const ve=c.getElementsByTagName("v")[0];v=ve?ve.textContent:"";if(ty=="s")v=SS[+v]||"";else if((!ty||ty=="n")&&v!==""&&!isNaN(v))v=Number(v)}
+    a[ci>=0?ci:a.length]=v;
+   });
+   rows.push(a);
+  });
+  out.push({name:s.getAttribute("name")||"",rows});
+ }
+ return out;
+}
+const HMAP=[["sortie",/sortie/],["integ",/integr|embauche|entree|date d.?arrivee/],["ste",/soci/],["cin",/cin|passeport|cni|piece/],["cnss",/cnss/],["nat",/nationalit/],["adr",/adresse/],["decl",/declar/],["site",/^site|ville/],["equipe",/equipe|manager/],["pre",/^prenom/],["nom",/^nom|salarie|employe/]];
+function toISO(v){
+ if(v===""||v==null)return "";
+ if(typeof v=="number"){if(v>1000&&v<100000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);return String(v)}
+ const s=String(v).trim();let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s);
+ if(m)return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+ m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s);return m?m[0]:s;
+}
+function normDecl(v){const s=nz(v);if(!s)return "";if(s=="oui"||s=="o"||s=="yes")return "oui";if(s=="non"||s=="n"||s=="no")return "non";if(s.indexOf("a declarer")>=0)return "à déclarer";return String(v).trim()}
+function normSite(v,sh){const s=nz(v)||nz(sh);if(s.indexOf("jadida")>=0)return "Jadida";if(s.indexOf("casa")>=0)return "Casa";return String(v||"").trim()}
+function parseSheets(sheets){
+ const recs=[],skipped=[];
+ sheets.forEach(sh=>{
+  const k=nz(sh.name);
+  if(k.indexOf("statist")>=0){skipped.push(sh.name+" (statistiques, ignorée)");return}
+  const kind=k.indexOf("sortant")>=0||k.indexOf("sortie")>=0?"out":(k.indexOf("arret")>=0||k.indexOf("abandon")>=0)?"arret":"in";
+  let hi=-1,map={};
+  for(let i=0;i<Math.min(sh.rows.length,15);i++){
+   const r=sh.rows[i]||[],m={};
+   r.forEach((c,ci)=>{const h=nz(c);if(!h)return;const hit=HMAP.find(x=>x[1].test(h));if(hit&&m[hit[0]]==null)m[hit[0]]=ci});
+   if(m.nom!=null){hi=i;map=m;break}
+  }
+  if(hi<0){skipped.push(sh.name+" (pas de colonne « Nom »)");return}
+  for(let i=hi+1;i<sh.rows.length;i++){
+   const r=sh.rows[i]||[],g=f=>map[f]==null||r[map[f]]==null?"":r[map[f]];
+   let nom=String(g("nom")).replace(/\s+/g," ").trim();const pre=String(g("pre")).trim();if(pre)nom=(nom+" "+pre).trim();
+   if(!nom)continue;
+   const rec={nom,ste:String(g("ste")).trim().toUpperCase(),cin:String(g("cin")).trim(),cnss:String(g("cnss")).trim(),nat:normNat(g("nat")),integ:toISO(g("integ")),adr:String(g("adr")).trim(),decl:normDecl(g("decl")),site:normSite(g("site"),sh.name),equipe:String(g("equipe")).trim(),sortie:toISO(g("sortie")),kind,sheet:sh.name};
+   if(kind=="arret"&&!rec.equipe)rec.equipe="Arrêts et abandons";
+   recs.push(rec);
+  }
+ });
+ return {recs,skipped};
+}
+function planImport(recs){
+ const D=cl(S),today=new Date().toISOString().slice(0,10),F=["ste","cin","cnss","nat","integ","adr","decl","site","equipe"];
+ const R={add:[],upd:[],out:[],back:[],same:0};
+ const all=()=>D.actifs.concat(D.sortants);
+ recs.forEach(rec=>{
+  rec.equipe=canonEq(rec.equipe);
+  const kc=keyC(rec.cin);
+  let e=kc?all().find(x=>keyC(x.cin)==kc):null;
+  if(!e)e=all().find(x=>nz(x.nom)==nz(rec.nom)&&!(kc&&keyC(x.cin)&&keyC(x.cin)!=kc));
+  if(!e){
+   const n={id:"x"+(uid++),nom:rec.nom};F.forEach(k=>n[k]=rec[k]||"");
+   if(rec.kind=="out"){n.sortie=rec.sortie||today;D.sortants.push(n)}else D.actifs.push(n);
+   R.add.push(rec.nom);return;
+  }
+  let ch=false;
+  F.forEach(k=>{const v=rec[k];if(v!==""&&v!=null&&String(e[k]||"")!==v){if(k=="cin"&&PH.test(v)&&keyC(e.cin))return;e[k]=v;ch=true}});
+  if(rec.kind=="out"&&rec.sortie&&e.sortie!==rec.sortie&&D.sortants.indexOf(e)>=0){e.sortie=rec.sortie;ch=true}
+  const ia=D.actifs.indexOf(e);
+  if(rec.kind=="out"&&ia>=0){D.actifs.splice(ia,1);e.sortie=rec.sortie||today;D.sortants.unshift(e);R.out.push(e.nom)}
+  else if(rec.kind!="out"&&ia<0){D.sortants.splice(D.sortants.indexOf(e),1);delete e.sortie;D.actifs.push(e);R.back.push(e.nom)}
+  else if(ch)R.upd.push(e.nom);else R.same++;
+ });
+ return {D,R};
+}
+let pending=null;
+$("imp").onclick=()=>{$("impf").value="";$("impf").click()};
+$("impf").onchange=async()=>{
+ const f=$("impf").files[0];if(!f)return;
+ try{
+  const sheets=await readXlsx(await f.arrayBuffer());
+  const {recs,skipped}=parseSheets(sheets);
+  if(!recs.length)throw new Error("aucun salarié trouvé (il faut une colonne « Nom et prénom »)");
+  pending=planImport(recs);const R=pending.R;
+  const per={};recs.forEach(r=>per[r.sheet]=(per[r.sheet]||0)+1);
+  const li=(t,L)=>L.length?`<p style="margin:10px 0 0"><b>${t}</b></p><ul class="ilist">${L.slice(0,80).map(n=>`<li>${esc(n)}</li>`).join("")}${L.length>80?`<li>… et ${L.length-80} autres</li>`:""}</ul>`:"";
+  $("impbody").innerHTML=`<p class="cnt">${esc(f.name)} : ${recs.length} lignes lues (${Object.keys(per).map(k=>esc(k)+" "+per[k]).join(", ")}).${skipped.length?" Feuilles ignorées : "+skipped.map(esc).join(", ")+".":""}</p>
+<div class="ires"><div><b>${R.add.length}</b><span>nouveaux salariés</span></div><div><b>${R.upd.length}</b><span>fiches mises à jour</span></div><div><b>${R.out.length}</b><span>passés en sortants</span></div><div><b>${R.back.length}</b><span>réintégrés</span></div><div><b>${R.same}</b><span>déjà à jour</span></div></div>
+<p class="cnt">Les salariés sont reconnus par leur CIN, sinon par leur nom. Les cases remplies dans l’Excel remplacent celles de l’application ; les cases vides de l’Excel n’effacent rien. Une copie de vos données actuelles est gardée avant l’import.</p>${li("Nouveaux",R.add)}${li("Mis à jour",R.upd)}${li("Passés en sortants",R.out)}${li("Réintégrés",R.back)}`;
+  $("impok").disabled=!(R.add.length+R.upd.length+R.out.length+R.back.length);
+  $("impok").textContent=$("impok").disabled?"Rien à importer":"Importer";
+  $("impdlg").classList.add("show");
+ }catch(e){say("Import impossible : "+e.message)}
+};
+$("impok").onclick=()=>{
+ if(!pending)return;
+ try{localStorage.setItem(KEY+"_avant_import",JSON.stringify(S))}catch(e){}
+ const R=pending.R;S=pending.D;pending=null;
+ save();$("impdlg").classList.remove("show");render();
+ say("Import terminé : "+R.add.length+" ajoutés, "+R.upd.length+" mis à jour, "+R.out.length+" sortants, "+R.back.length+" réintégrés");
+};
+
+$("sv").onclick=()=>{
+ if(save())say("Modifications enregistrées");
+ else say("Échec : utilisez « Sauvegarde » pour télécharger vos données");
+};
+window.addEventListener("pagehide",()=>{save()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")save()});
+window.addEventListener("beforeunload",ev=>{if(!saveOK){ev.preventDefault();ev.returnValue=""}});
+function dl(blob,name){
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+$("bk").onclick=()=>{
+ save();
+ dl(new Blob([JSON.stringify({type:"registre_salaries",version:3,date:new Date().toISOString(),data:S})],{type:"application/json"}),"registre_salaries_sauvegarde_"+new Date().toISOString().slice(0,10)+".json");
+ say("Fichier de sauvegarde téléchargé");
+};
+$("rs").onclick=()=>{$("rsf").value="";$("rsf").click()};
+$("rsf").onchange=()=>{
+ const f=$("rsf").files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const o=JSON.parse(rd.result),D=o&&o.data&&o.data.actifs?o.data:o;
+   if(!D||!Array.isArray(D.actifs))throw new Error("fichier non reconnu");
+   try{localStorage.setItem(KEY+"_avant_restauration",JSON.stringify(S))}catch(e){}
+   S={actifs:D.actifs.map(e=>fix(e,BY)),sortants:(D.sortants||[]).map(e=>fix(e,BY)),types:D.types&&typeof D.types=="object"?D.types:{},order:Array.isArray(D.order)?D.order:TEAMS.slice(),applied:Array.isArray(D.applied)?D.applied:[SEED_TAG]};
+   if(S.applied.indexOf(SEED_TAG)<0)S.applied.push(SEED_TAG);
+   save();render();say("Sauvegarde restaurée : "+S.actifs.length+" actifs, "+S.sortants.length+" sortants");
+  }catch(e){say("Restauration impossible : "+e.message)}
+ };
+ rd.readAsText(f);
+};
+$("exp").onclick=()=>{
+ try{
+  dl(new Blob(buildXlsx(),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"registre_salaries_"+new Date().toISOString().slice(0,10)+".xlsx");
+  say("Export Excel généré");
+ }catch(e){say("Export impossible : "+e.message)}
+};
+render();
+if(/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
